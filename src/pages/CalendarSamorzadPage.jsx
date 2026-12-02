@@ -13,7 +13,7 @@ const PALETTE = [
   'bg-indigo-600', 'bg-blue-500', 'bg-sky-400', 
   'bg-emerald-500', 'bg-lime-500', 'bg-fuchsia-500', 
   'bg-purple-600', 'bg-red-500', 'bg-red-800', 
-  'bg-orange-400', 'bg-amber-500', 'bg-slate-600'
+  'bg-orange-400', 'bg-amber-500', 'bg-slate-600', 'bg-slate-800'
 ];
 
 const EMPTY_FORM = {
