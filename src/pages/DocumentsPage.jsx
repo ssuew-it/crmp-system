@@ -38,7 +38,7 @@ const PETITION_TYPES = [
   { id: 'plakatowanie', label: 'Plakatowanie', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesław Witter' },
   { id: 'banerowanie', label: 'Banerowanie', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesław Witter' },
   { id: 'grill', label: 'Organizacja grilla (Zaprzegubie)', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesław Witter' },
-  { id: 'stoisko', label: 'Stoisko promocyjne', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesiek Witter' },
+  { id: 'stoisko', label: 'Stoisko promocyjne', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesław Witter' },
   { id: 'wjazd', label: 'Wjazd na kampus', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesław Witter' },
   { id: 'umeblowanie', label: 'Doposażenie w umeblowanie', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesław Witter' },
   { id: 'przedluzenie', label: 'Przedłużenie dostępu do pomieszczeń', recipientTitle: 'Zastępca Kanclerza ds. Technicznych', recipientName: 'Mgr inż. Wiesław Witter' },
