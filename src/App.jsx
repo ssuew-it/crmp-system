@@ -2,6 +2,7 @@
 
 import ErrorBoundary from './components/ErrorBoundary';
 import { useAuth } from "./context/AuthContext";
+import { ThemeSwitcher } from "./context/ThemeContext";
 import { canManage } from "./data/roles";
 import { ensurePushRegistration, unregisterPush } from "./notifications/client";
 import LoginPage from "./pages/LoginPage";
@@ -14,7 +15,6 @@ import DashboardPage from './pages/DashboardPage';
 import MapPage from './pages/MapPage';
 import StandsPage from './pages/StandsPage';
 import CalendarSelectionPage from './pages/CalendarSelectionPage';
-import UniversalCalendarPage from './pages/UniversalCalendarPage'; 
 import CalendarSamorzadPage from './pages/CalendarSamorzadPage';  
 import DocumentsPage from './pages/DocumentsPage';
 import EquipmentPage from './pages/EquipmentPage'; 
@@ -82,7 +82,7 @@ function BackButton() {
   const location = useLocation();
   if (location.pathname === '/' || location.pathname === '/login') return null;
   return (
-    <Link to="/" className="fixed top-6 left-6 z-50 flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-md border border-white/60 shadow-lg rounded-xl text-sm font-bold text-slate-600 hover:text-blue-600 hover:scale-105 transition-all group">
+    <Link to="/" className="fixed top-6 left-6 z-50 flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/85 backdrop-blur-md border border-white/60 dark:border-slate-700 shadow-lg rounded-xl text-sm font-bold text-slate-600 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 hover:scale-105 transition-all group">
       <span className="group-hover:-translate-x-1 transition-transform">←</span>
       Wróć do Menu
     </Link>
@@ -93,13 +93,16 @@ function UserProfile() {
   const { user } = useAuth();
   if (!user) return null;
   return (
-    <div className="fixed bottom-6 left-6 z-50 flex items-center gap-3 p-3 bg-white/80 backdrop-blur-md border border-white/60 shadow-xl rounded-2xl animate-fadeIn">
+    <div className="fixed bottom-6 left-6 z-50 flex items-center gap-3 p-3 bg-white/80 dark:bg-slate-800/90 backdrop-blur-md border border-white/60 dark:border-slate-700 shadow-xl rounded-2xl animate-fadeIn">
       <img src={user.photoURL} className="w-10 h-10 rounded-full border-2 border-blue-500 shadow-sm" alt="Avatar" />
       <div className="hidden md:block">
-        <p className="text-[10px] font-bold text-slate-800 leading-none mb-1 truncate max-w-[120px]">{user.displayName}</p>
-        <button onClick={() => unregisterPush().catch(() => {}).finally(logout)} className="text-[9px] text-red-500 hover:text-red-700 font-black uppercase tracking-tighter transition-colors">
+        <p className="text-[10px] font-bold text-slate-800 dark:text-slate-100 leading-none mb-1 truncate max-w-[120px]">{user.displayName}</p>
+        <button onClick={() => unregisterPush().catch(() => {}).finally(logout)} className="text-[9px] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-black uppercase tracking-tighter transition-colors">
           Wyloguj się
         </button>
+      </div>
+      <div className="pl-1 border-l border-slate-200/80 dark:border-slate-700">
+        <ThemeSwitcher compact />
       </div>
     </div>
   );
@@ -161,20 +164,20 @@ function AppContent() {
 
   if (user && appLoading) {
     return (
-      <div className="fixed inset-0 bg-white flex flex-col items-center justify-center z-[100]">
+      <div className="fixed inset-0 bg-white dark:bg-slate-950 flex flex-col items-center justify-center z-[100]">
         <div className="relative mb-8">
           <div className="absolute inset-0 bg-blue-500 rounded-full animate-ping opacity-20"></div>
-          <div className="relative w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center border border-slate-100">
+          <div className="relative w-24 h-24 bg-white dark:bg-slate-900 rounded-3xl shadow-xl flex items-center justify-center border border-slate-100 dark:border-slate-800">
             <img src="/icons/cra-icon.svg" alt="CRA" className="w-20 h-20 object-contain rounded-2xl" />
           </div>
         </div>
-        <h1 className="text-2xl font-black text-slate-800 italic">CRA <span className="text-blue-600 font-normal">SYSTEM</span></h1>
+        <h1 className="text-2xl font-black text-slate-800 dark:text-slate-100 italic">CRA <span className="text-blue-600 dark:text-blue-400 font-normal">SYSTEM</span></h1>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-blue-200 relative">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 selection:bg-blue-200 dark:selection:bg-blue-800 relative transition-colors">
       <PageTracker />
       <BackButton />
       <UserProfile />
@@ -194,7 +197,7 @@ function AppContent() {
         <Route path="/rejestr" element={<ProtectedRoute><StandsPage /></ProtectedRoute>} />
         <Route path="/kalendarz-wybor" element={<ProtectedRoute><CalendarSelectionPage /></ProtectedRoute>} />
         <Route path="/kalendarz/samorzad" element={<ProtectedRoute><CalendarSamorzadPage userEmail={user?.email} /></ProtectedRoute>} />
-        <Route path="/kalendarz/organizacje" element={<ProtectedRoute><UniversalCalendarPage userEmail={user?.email} /></ProtectedRoute>} />
+        <Route path="/kalendarz/organizacje" element={<Navigate to="/kalendarz-wybor" replace />} />
         <Route path="/dokumenty" element={<ProtectedRoute><DocumentsPage /></ProtectedRoute>} />
         <Route path="/ksiega-dokumentow" element={<ProtectedRoute><KsiegaDokumentowPage /></ProtectedRoute>} />
         <Route path="/legal-hub" element={<ProtectedRoute><LegalHubPage /></ProtectedRoute>} />
