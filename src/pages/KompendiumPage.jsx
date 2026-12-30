@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BookOpen, CheckSquare, Square, ChevronRight, ArrowUp,
   Clock, AlertTriangle, CheckCircle, XCircle, Users, FileText
@@ -66,12 +67,13 @@ const AFTER_ITEMS = [
 // ===================== SZABLONY DOKUMENTÓW =====================
 // ===================== SZABLONY DOKUMENTÓW =====================
 const TEMPLATE_ITEMS = [
-  { id: 't1',  name: 'Protokół SKS',               note: null,                                  driveUrl: 'https://docs.google.com/document/d/1jQCDYvkrSUBu1Vr6m6QghX0wdduFVcEZ/edit?usp=sharing&ouid=110583282577275893044&rtpof=true&sd=true' },
-  { id: 't2',  name: 'Protokół RUSS',              note: null,                                  driveUrl: 'https://docs.google.com/document/d/1AH6Nu16V05Rr6V6SZq93003iwxcy9hU0/edit?usp=sharing&ouid=110583282577275893044&rtpof=true&sd=true' },
-  { id: 't3',  name: 'Protokół Absolutoryjny',     note: null,                                  driveUrl: 'https://docs.google.com/document/d/1h8oJKbXDsppRHjfV9R5uy7klHMFFcK5GBrCaptZihdo/edit?usp=sharing' },
-  { id: 't4',  name: 'Protokół Komisyjny',         note: null,                                  driveUrl: 'https://docs.google.com/document/d/1ZeuzliiYiYc9bJwz9xOmYXltYekXmvRH/edit?usp=sharing&ouid=110583282577275893044&rtpof=true&sd=true' },
-  { id: 't5',  name: 'Protokół Projektowy',        note: 'na przykładzie projektu KPUE 26',     driveUrl: 'https://docs.google.com/document/d/1XMD3A0Dj2CxUOWVQT0pdpd870wc0K7P2SqXZGR58RI8/edit?usp=sharing' },
+  { id: 't1',  name: 'Protokół SKS',               note: null,                                  driveUrl: 'https://docs.google.com/document/d/13EiL3im9zL_wjQFO0uhotBjglboOap3j/edit?usp=sharing&ouid=102098583569595991379&rtpof=true&sd=true' },
+  { id: 't2',  name: 'Protokół RUSS',              note: null,                                  driveUrl: 'https://docs.google.com/document/d/19HtDj7VV2fx3HlrQKKD_gCjsuNXEc-nk/edit?usp=sharing&ouid=102098583569595991379&rtpof=true&sd=true', exampleTo: '/dokumenty' },
+  { id: 't3',  name: 'Protokół Absolutoryjny',     note: null,                                  driveUrl: 'https://docs.google.com/document/d/1OK5fV0IvjEqR-Dz4sFaA2Q4ORkR5lM70/edit?usp=sharing&ouid=102098583569595991379&rtpof=true&sd=true', exampleTo: '/dokumenty' },
+  { id: 't4',  name: 'Protokół Komisyjny',         note: null,                                  driveUrl: 'https://docs.google.com/document/d/1lQaaXo8W25A1_CbE5uK0USM82d3omPOa/edit?usp=sharing&ouid=102098583569595991379&rtpof=true&sd=true' },
+  { id: 't5',  name: 'Protokół Projektowy',        note: 'na przykładzie projektu KPUE 26',     driveUrl: 'https://docs.google.com/document/d/1E42WxuGw8pcvLhD-IHjwmjToXv8AW1Ud/edit?usp=sharing&ouid=102098583569595991379&rtpof=true&sd=true' },
   { id: 't6',  name: 'Protokół Roboczy',           note: null,                                  driveUrl: 'https://docs.google.com/document/d/16uwP0yyl7kHh52C4R0nUd-siFSSmFo9R/edit?usp=sharing&ouid=110583282577275893044&rtpof=true&sd=true' },
+  { id: 't13', name: 'Wybory',                     note: null,                                  driveUrl: 'https://docs.google.com/document/d/1zb9vWHHrjhyoRDYa9L_Mc9_2iM9XCrPU/edit?usp=sharing&ouid=102098583569595991379&rtpof=true&sd=true', exampleTo: '/dokumenty' },
   { id: 't7',  name: 'Know-how: Protokół KPUE',   note: 'autor: Aleksandra Kopecka',            driveUrl: 'https://drive.google.com/file/d/13ijojUo7Y6Z0eCaC4ew3BnabW9AAak1O/view?usp=sharing' },
   { id: 't8',  name: 'Lista obecności (SKS)',      note: null,                                  driveUrl: 'https://docs.google.com/document/d/13vPHq1H5gxl_uc-UtdJ4CAi5JRlnsdd4/edit?usp=sharing&ouid=110583282577275893044&rtpof=true&sd=true' },
   { id: 't9',  name: 'Lista obecności (RUSS)',     note: null,                                  driveUrl: 'https://docs.google.com/document/d/15O90lMDl3OF1pc3zkYk_wcMcydy_0STg/edit?usp=sharing&ouid=110583282577275893044&rtpof=true&sd=true' },
@@ -431,10 +433,11 @@ export default function KompendiumPage() {
     </div>
   );
 
-  const TemplateCard = ({ name, note, url }) => {
+  const TemplateCard = ({ name, note, url, exampleTo }) => {
     const available = !!url;
-    const Tag = available ? 'a' : 'div';
-    const tagProps = available
+    const hasExample = !!exampleTo;
+    const Tag = available && !hasExample ? 'a' : 'div';
+    const tagProps = available && !hasExample
       ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
       : {};
     return (
@@ -442,7 +445,7 @@ export default function KompendiumPage() {
         {...tagProps}
         className={`group flex flex-col h-full bg-white border rounded-2xl p-5 shadow-sm transition-all ${
           available
-            ? 'border-slate-200 hover:shadow-md hover:border-violet-300 cursor-pointer'
+            ? `border-slate-200 hover:shadow-md hover:border-violet-300 ${hasExample ? '' : 'cursor-pointer'}`
             : 'border-slate-100 opacity-60 cursor-default'
         }`}
       >
@@ -453,15 +456,34 @@ export default function KompendiumPage() {
         {note && (
           <p className="text-[10px] font-medium text-slate-400 leading-snug mb-2">{note}</p>
         )}
-        <div className="mt-auto pt-3">
+        <div className="mt-auto pt-3 flex flex-wrap items-center gap-2">
           {available ? (
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-violet-600 text-white text-xs font-black rounded-xl group-hover:bg-violet-700 transition-colors">
-              Otwórz
-            </span>
+            hasExample ? (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-violet-600 text-white text-xs font-black rounded-xl hover:bg-violet-700 transition-colors"
+              >
+                Otwórz
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-violet-600 text-white text-xs font-black rounded-xl group-hover:bg-violet-700 transition-colors">
+                Otwórz
+              </span>
+            )
           ) : (
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-slate-100 text-slate-400 text-xs font-black rounded-xl">
               Wkrótce
             </span>
+          )}
+          {hasExample && (
+            <Link
+              to={exampleTo}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 text-xs font-bold rounded-xl transition-colors"
+            >
+              Pokaż przykładowy
+            </Link>
           )}
         </div>
       </Tag>
@@ -1191,7 +1213,7 @@ export default function KompendiumPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
               {TEMPLATE_ITEMS.map((t) => (
-                <TemplateCard key={t.id} name={t.name} note={t.note} url={t.driveUrl} />
+                <TemplateCard key={t.id} name={t.name} note={t.note} url={t.driveUrl} exampleTo={t.exampleTo} />
               ))}
             </div>
           </section>
