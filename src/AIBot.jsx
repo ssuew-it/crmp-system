@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { KNOWLEDGE_BASE } from './knowledge.js';
+import { askAI } from './aiClient';
 
 export default function AIBot() {
-  const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
   const initialMessage = { 
     text: "Dzień dobry! Jestem Twoim inteligentnym asystentem CRA. Znam regulaminy SSUEW i chętnie pomogę w interpretacji przepisów. W czym mogę pomóc?", 
     sender: 'bot' 
@@ -35,40 +34,13 @@ export default function AIBot() {
     setInputValue('');
   };
 
-  const fetchGeminiResponse = async (userText, currentMessages) => {
-    if (!API_KEY) return "BŁĄD: Brak klucza API w konfiguracji Vercel.";
-
+  // currentMessages zawiera już pytanie użytkownika; [0] to powitanie bota
+  const fetchAIResponse = async (currentMessages) => {
     try {
-      const formattedHistory = currentMessages.map(msg => ({
-        role: msg.sender === 'bot' ? 'model' : 'user',
-        parts: [{ text: msg.text }]
-      }));
-      formattedHistory.push({ role: 'user', parts: [{ text: userText }] });
-      const apiContents = formattedHistory.slice(1); 
-
-      // === UŻYWANIE MODELU GEMINI 2.5 FLASH Z SYSTEM INSTRUCTION ===
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemInstruction }]
-          },
-          contents: apiContents
-        })
-      });
-
-      const data = await response.json();
-      
-      if (data.error) {
-        console.error("Szczegóły błędu API:", data.error);
-        return `Błąd Google API: ${data.error.message}`;
-      }
-      
-      return data.candidates[0].content.parts[0].text;
-      
+      const history = currentMessages.slice(1).map((m) => ({ role: m.sender === 'bot' ? 'model' : 'user', text: m.text }));
+      return await askAI(history, systemInstruction);
     } catch (error) {
-      return "Błąd sieci. Sprawdź połączenie z internetem lub wyłącz AdBlocka.";
+      return error.message || 'Błąd sieci. Sprawdź połączenie z internetem.';
     }
   };
 
@@ -80,7 +52,7 @@ export default function AIBot() {
     setInputValue('');
     setIsTyping(true);
 
-    const aiResponse = await fetchGeminiResponse(textToSend, newMessages);
+    const aiResponse = await fetchAIResponse(newMessages);
     
     setMessages(prev => [...prev, { text: aiResponse, sender: 'bot' }]);
     setIsTyping(false);
