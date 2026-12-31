@@ -21,7 +21,7 @@ Pierwszy = `NOTIFY_SECRET`, drugi = `CRON_SECRET`.
 | `CRON_SECRET` | drugi sekret z kroku 2 |
 | `APP_URL` | `https://cra-system.vercel.app` (po zmianie domeny — nowy adres) |
 
-`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` już są (używa ich `approve-request`).
+`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` już są (używa ich `request-access`).
 
 ## 4. Reguły Firestore (Firebase Console → Firestore Database → Reguły)
 Dopisz wewnątrz `match /databases/{database}/documents { … }` i **Opublikuj**:
