@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useGASFetch } from '../hooks/useGASFetch';
+import { askAI } from '../aiClient';
 
 // !!! TUTAJ WKLEJ LINK DO TWOJEGO SKRYPTU BAZY DOKUMENTÓW Z GOOGLE SHEETS !!!
 const DOCS_API_URL = 'https://script.google.com/macros/s/AKfycby06P_0sI4H0PMMrBQgTwp9fF_ftGrNFUMpEdYcWOrQMqPqdsT9-CmbE1Ir-2a1DlldiQ/exec';
@@ -406,53 +407,8 @@ export default function DocumentsPage() {
 
   const copyToEditor = () => { setEditorText(aiOutput); };
 
-  const callGeminiAPI = async (prompt, systemPrompt = null) => {
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-    if (!apiKey) throw new Error('Brak klucza API Gemini (VITE_GEMINI_API_KEY). Skontaktuj się z administratorem systemu.');
-
-    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }] };
-    if (systemPrompt) {
-      body.systemInstruction = { parts: [{ text: systemPrompt }] };
-    }
-
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      }
-    );
-
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error('[LEX AI] Gemini błąd:', res.status, errText);
-      if (res.status === 400 && errText.toLowerCase().includes('api key')) {
-        throw new Error('Nieprawidłowy klucz API Gemini. Skontaktuj się z administratorem systemu.');
-      }
-      throw new Error(`Gemini niedostępny (${res.status}). Spróbuj ponownie za chwilę.`);
-    }
-
-    const data = await res.json();
-
-    if (data.error) {
-      throw new Error(`Błąd API Gemini: ${data.error.message}`);
-    }
-
-    // Gemini 2.5 thinking models zwracają parts z {thought: true} przed właściwą odpowiedzią
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const text = parts.find(p => !p.thought)?.text || parts[0]?.text;
-
-    if (!text) {
-      const finishReason = data.candidates?.[0]?.finishReason;
-      if (finishReason === 'SAFETY') {
-        throw new Error('Gemini odrzucił zapytanie ze względów bezpieczeństwa. Spróbuj uprościć opis podania.');
-      }
-      throw new Error('Gemini zwrócił pustą odpowiedź. Spróbuj ponownie.');
-    }
-
-    return text;
-  };
+  const callGeminiAPI = (prompt, systemPrompt = null) =>
+    askAI([{ role: 'user', text: prompt }], systemPrompt || undefined);
 
   const handleSuggestJustification = async () => {
     if (!selectedPetitionType) return;
@@ -562,7 +518,7 @@ ${applicantData.funkcja || '[funkcja w Samorządzie Studentów UEW]'}`;
       simulateAiTyping(result);
       setEditorText(result);
     } catch (e) {
-      setAiOutput(e.message || 'BŁĄD: Nie udało się połączyć z API Gemini. Sprawdź klucz VITE_GEMINI_API_KEY.');
+      setAiOutput(e.message || 'BŁĄD: Nie udało się połączyć z asystentem AI.');
     }
     setIsGeneratingPetition(false);
   };

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { db } from '../firebase';
 import { collection, getDocs, doc, updateDoc, orderBy, query, addDoc } from 'firebase/firestore';
 import { useAuth } from '../context/AuthContext';
+import { authedPost } from '../notifications/client';
 
 export default function AccessRequestsPanel() {
   const { userRole } = useAuth();
@@ -18,6 +19,11 @@ export default function AccessRequestsPanel() {
 
   useEffect(() => { fetchRequests(); }, []);
 
+  // Decyzja jest już zapisana — błąd maila nie może jej cofać ani ukrywać.
+  const sendDecisionMail = (request) =>
+    authedPost('/api/access-decision', { requestId: request.id })
+      .catch((err) => alert(`Decyzja zapisana, ale mail do ${request.email} nie został wysłany (${err.message}).`));
+
   const handleApprove = async (request) => {
     try {
       // 1. Zmień status wniosku na 'approved'
@@ -32,6 +38,7 @@ export default function AccessRequestsPanel() {
       });
 
       fetchRequests();
+      await sendDecisionMail(request);
     } catch (error) {
       console.error(error);
       alert(`Błąd zatwierdzania: ${error.message}`);
@@ -42,6 +49,7 @@ export default function AccessRequestsPanel() {
     try {
       await updateDoc(doc(db, 'access_requests', request.id), { status: 'rejected' });
       fetchRequests();
+      await sendDecisionMail(request);
     } catch (error) {
       console.error(error);
       alert(`Błąd odrzucania: ${error.message}`);
