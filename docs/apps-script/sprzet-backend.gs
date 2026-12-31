@@ -26,6 +26,7 @@ function autoryzujWszystko() {
 }
 
 function doGet(e) {
+  var blokada = brakKlucza_(e); if (blokada) return blokada;
   var ss = SpreadsheetApp.openById(sheetId);
 
   // Pobieranie kolejnego numeru porozumienia
@@ -68,6 +69,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  var blokada = brakKlucza_(e); if (blokada) return blokada;
   try {
     var ss = SpreadsheetApp.openById(sheetId);
     var parsedData = JSON.parse(e.postData.contents);
@@ -564,4 +566,17 @@ function testPowiadomienia() {
     cel: 'Test powiadomień', dataOd: '2026-10-20', dataDo: '2026-10-21',
     sprzetNazwy: 'Laptop Dell (LAP-01), Projektor (PRJ-02)'
   });
+}
+
+// =============================================================================
+// KLUCZ CRA — skrypt odpowiada tylko serwerowi CRA (api/gas.js).
+// Ustawienia projektu → Właściwości skryptu → CRA_KLUCZ (ta sama wartość co
+// GAS_PROXY_KEY w Vercelu). Dopóki właściwość jest pusta, blokada nie działa.
+// =============================================================================
+function brakKlucza_(e) {
+  var klucz = PropertiesService.getScriptProperties().getProperty('CRA_KLUCZ');
+  if (!klucz) return null;
+  if (e && e.parameter && e.parameter.klucz === klucz) return null;
+  return ContentService.createTextOutput(JSON.stringify({ success: false, error: 'Brak dostępu' }))
+    .setMimeType(ContentService.MimeType.JSON);
 }

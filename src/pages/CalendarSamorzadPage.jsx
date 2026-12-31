@@ -1,3 +1,4 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -5,7 +6,7 @@ import { SAMORZAD_ROOMS, ROOMS } from '../data/rooms';
 import { postNotify } from '../notifications/client';
 import { pendingForSync } from '../notifications/logic';
 
-const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwy2oHgy_tsWrrSQ39XRteKuxjRK46yiMvsYDqT-Z4xOUUhfkCAzGMLzXs-i8ckIIBxhg/exec';
+import { CALENDAR_API_URL as GOOGLE_SHEETS_URL } from '../config';
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 
@@ -71,7 +72,7 @@ export default function CalendarSamorzadPage({ userEmail }) {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(GOOGLE_SHEETS_URL);
+      const response = await gasFetch(GOOGLE_SHEETS_URL);
       const data = await response.json();
       if (!data.error) {
         setCalendarData(data);
@@ -162,7 +163,7 @@ export default function CalendarSamorzadPage({ userEmail }) {
         applicantName: userEmail || "Zalogowany Użytkownik"
       };
 
-      await fetch(GOOGLE_SHEETS_URL, {
+      await gasFetch(GOOGLE_SHEETS_URL, {
         method: 'POST',
         body: JSON.stringify(payload)
       });
@@ -185,7 +186,7 @@ export default function CalendarSamorzadPage({ userEmail }) {
     setProcessingId(req.id);
 
     try {
-      await fetch(GOOGLE_SHEETS_URL, {
+      await gasFetch(GOOGLE_SHEETS_URL, {
         method: 'POST',
         body: JSON.stringify({ action: "approveBooking", rowId: req.id, date: req.date.substring(0,10), room: req.room, start: req.start, end: req.end, org: req.org, title: req.title, color: eventColor, applicantName: req.applicantName || "", email: req.email || "", actor: userEmail || "" })
       });
@@ -206,7 +207,7 @@ export default function CalendarSamorzadPage({ userEmail }) {
     setProcessingId(req.id);
 
     try {
-      await fetch(GOOGLE_SHEETS_URL, {
+      await gasFetch(GOOGLE_SHEETS_URL, {
         method: 'POST',
         body: JSON.stringify({ action: "rejectBooking", rowId: req.id, actor: userEmail || "" })
       });
@@ -224,7 +225,7 @@ export default function CalendarSamorzadPage({ userEmail }) {
     
     setIsExtSubmitting(true);
     try {
-      await fetch(GOOGLE_SHEETS_URL, {
+      await gasFetch(GOOGLE_SHEETS_URL, {
         method: 'POST',
         body: JSON.stringify({ action: "addExtension", ...extForm })
       });

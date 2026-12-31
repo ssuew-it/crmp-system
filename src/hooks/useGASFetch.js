@@ -10,13 +10,15 @@
 //   error   — string z komunikatem błędu lub null
 //   refresh — funkcja wymuszająca ponowny fetch (resetuje loading)
 
+import { gasFetch } from '../gasClient';
+import { auth } from '../firebase';
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minut
-const TIMEOUT_MS = 12_000;           // 12 sekund — tyle samo co dotychczasowe timeouty w GAS
+const TIMEOUT_MS = 20_000;           // skrypt Google + sprawdzenie uprawnień na serwerze
 
 function cacheKey(url) {
-  return `gas_cache_${url}`;
+  return `gas_cache_${auth.currentUser?.uid || ''}_${url}`; // osobno dla każdego konta
 }
 
 function readCache(url) {
@@ -49,7 +51,7 @@ async function fetchWithTimeout(url, signal) {
 
   try {
     const res = await Promise.race([
-      fetch(url, { signal: controller.signal }),
+      gasFetch(url, { signal: controller.signal }),
       ...(linked ? [linked] : []),
     ]);
     clearTimeout(timer);

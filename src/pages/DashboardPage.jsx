@@ -1,3 +1,4 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -121,7 +122,7 @@ export default function DashboardPage() {
     setNoticeError('');
     setIsSubmittingNotice(true);
     try {
-      const response = await fetch(NOTICES_API_URL, {
+      const response = await gasFetch(NOTICES_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(noticeForm)
@@ -155,7 +156,7 @@ export default function DashboardPage() {
 
     try {
       // Wysyłamy sygnał "delete" do Apps Script
-      await fetch(NOTICES_API_URL, {
+      await gasFetch(NOTICES_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'delete', id: id })

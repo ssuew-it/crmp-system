@@ -2,6 +2,7 @@
 // Kalendarz projektowy SSUEW — widoki Miesiąc / Lista, z edycją przez admina CRA.
 // Styl: Tailwind CSS (spójny z resztą panelu — karty rounded-2xl, paleta slate).
 
+import { gasFetch } from '../../gasClient';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ChevronLeft, ChevronRight, Plus, X, Pencil, Trash2, Save,
@@ -9,7 +10,7 @@ import {
 } from 'lucide-react';
 import { buildCalGrid, groupUpcoming, MONTHS_PL, DAYS_PL } from './kalendarzUtils';
 
-const AS_URL = import.meta.env.VITE_AS_URL || import.meta.env.VITE_AS_SALA_URL;
+import { PROJECTS_API_URL as AS_URL } from '../../config';
 
 // ————————————————————————————————————————
 // KONFIGURACJA — statusy (5) i typy (3). Zachowana tożsamość wizualna.
@@ -68,7 +69,7 @@ export default function KalendarzProjektowy({ isAdmin = false }) {
   const loadEvents = () => {
     setLoading(true);
     setError(null);
-    fetch(`${AS_URL}?action=getProjekty`)
+    gasFetch(`${AS_URL}&action=getProjekty`)
       .then(r => r.json())
       .then(j => { if (j.success) setEvents(j.data); else setError(j.error || 'Nie udało się pobrać danych.'); })
       .catch(e => setError(e.message))
@@ -109,7 +110,7 @@ export default function KalendarzProjektowy({ isAdmin = false }) {
     try {
       const action  = formData.id ? 'updateProjekt' : 'addProjekt';
       const encoded = encodeURIComponent(JSON.stringify(formData));
-      const res     = await fetch(`${AS_URL}?action=${action}&body=${encoded}`);
+      const res     = await gasFetch(`${AS_URL}&action=${action}&body=${encoded}`);
       const j       = await res.json();
       if (!j.success) throw new Error(j.error || 'Zapis nie powiódł się.');
       setShowForm(false);
@@ -128,7 +129,7 @@ export default function KalendarzProjektowy({ isAdmin = false }) {
     if (!isAdmin) return; // tylko admin może usuwać
     setSaving(true);
     try {
-      const res = await fetch(`${AS_URL}?action=deleteProjekt&id=${id}`);
+      const res = await gasFetch(`${AS_URL}&action=deleteProjekt&id=${id}`);
       const j   = await res.json();
       if (!j.success) throw new Error(j.error || 'Usuwanie nie powiodło się.');
       setDetailEvent(null);

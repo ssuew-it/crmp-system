@@ -1,3 +1,4 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { canManage } from '../data/roles';
@@ -6,7 +7,7 @@ import { useDebounce } from '../hooks/useDebounce';
 import { SkeletonCard } from '../components/SkeletonLoader';
 
 // === KONFIGURACJA ===
-const DATA_URL = "https://script.google.com/macros/s/AKfycbwNtQx8na9KJnx6RvdwgzcmPM07Vym5dqgjrGJCXTxOMxdv2Q2kGqquME3uqpgSTBs/exec"; 
+import { STANDS_API_URL as DATA_URL } from '../config';
 const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1A63PV5WAj5B6jkbgurENB2sZ9ncGaEOQftkCzDBZKsM/edit"; 
 const ITEMS_PER_PAGE = 6; 
 
@@ -60,7 +61,7 @@ export default function StandsPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(DATA_URL, {
+      const response = await gasFetch(DATA_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'add', ...addForm })
@@ -84,7 +85,7 @@ export default function StandsPage() {
   const handleStatusUpdate = async (id, newStatus) => {
     setUpdatingId(id);
     try {
-      const response = await fetch(DATA_URL, {
+      const response = await gasFetch(DATA_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'updateStatus', id: id, status: newStatus })

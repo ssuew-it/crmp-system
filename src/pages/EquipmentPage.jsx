@@ -1,3 +1,4 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -6,7 +7,7 @@ import { useGASFetch } from '../hooks/useGASFetch';
 import { useDebounce } from '../hooks/useDebounce';
 import { SkeletonGrid } from '../components/SkeletonLoader';
 
-const API_URL = "https://script.google.com/macros/s/AKfycbyRZFBR-7Lo2I-hXnFykVV5Bose6Z4tv7Hp7Si5LGV9lsiVdx8pCIKXBy_Z5eytRHQzGg/exec";
+import { CRW_API_URL as API_URL } from '../config';
 
 // Konwertuje link Google Drive na URL obrazka
 // lh3.googleusercontent.com/d/ nie wymaga sesji Google dla plików "anyone with link"
@@ -231,7 +232,7 @@ export default function EquipmentPage() {
     const itemsNames = cart.map(item => `${item.name} (${item.id})`).join(', ');
     const payload = { action: "nowaRezerwacja", sprzetKody: itemsCodes, sprzetNazwy: itemsNames, dataOd: reservationData.dateFrom, dataDo: reservationData.dateTo, cel: reservationData.purpose, kontakt: formattedContact };
     try {
-      const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const response = await gasFetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (result.success) {
         alert("Wniosek został wysłany do Zarządu! Numer wniosku: " + result.id);
@@ -267,7 +268,7 @@ export default function EquipmentPage() {
     };
 
     try {
-      const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const response = await gasFetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (result.success) {
         // Optimistic update — od razu wstrzykujemy raport do stanu lokalnego.

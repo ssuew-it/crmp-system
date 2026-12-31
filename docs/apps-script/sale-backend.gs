@@ -13,6 +13,7 @@ var INBOX_SHEET_ID = '1TspT6A7mV1NdHuiFB8-2_R8mYH9LGYldWNcIifYV0zc';
 var CRA_NOTIFY_URL = 'https://cra-system.vercel.app/api/notify';
 
 function doGet(e) {
+  var blokada = brakKlucza_(e); if (blokada) return blokada;
   var ss = SpreadsheetApp.getActiveSpreadsheet(); 
   
   var sheetSale = ss.getSheetByName('Sale') || ss.getSheets()[0];
@@ -142,6 +143,7 @@ function getSheetData(sheet) {
 // FUNKCJA ODBIERAJĄCA ZAPYTANIA POST (Z REACTA)
 // ==========================================
 function doPost(e) {
+  var blokada = brakKlucza_(e); if (blokada) return blokada;
   try {
     var data = JSON.parse(e.postData.contents);
     var inboxSS = SpreadsheetApp.openById(INBOX_SHEET_ID);
@@ -335,4 +337,17 @@ function testPowiadomCRA() {
     event: 'created', module: 'sale', refId: 'TEST-' + new Date().getTime(),
     data: { room: '110 L', org: 'Test', title: 'Test powiadomień CRA', date: '2026-10-20', start: '18:00', end: '20:00' }
   });
+}
+
+// =============================================================================
+// KLUCZ CRA — skrypt odpowiada tylko serwerowi CRA (api/gas.js).
+// Ustawienia projektu → Właściwości skryptu → CRA_KLUCZ (ta sama wartość co
+// GAS_PROXY_KEY w Vercelu). Dopóki właściwość jest pusta, blokada nie działa.
+// =============================================================================
+function brakKlucza_(e) {
+  var klucz = PropertiesService.getScriptProperties().getProperty('CRA_KLUCZ');
+  if (!klucz) return null;
+  if (e && e.parameter && e.parameter.klucz === klucz) return null;
+  return ContentService.createTextOutput(JSON.stringify({ success: false, error: 'Brak dostępu' }))
+    .setMimeType(ContentService.MimeType.JSON);
 }
