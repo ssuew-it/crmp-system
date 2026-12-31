@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { authedPost } from '../notifications/client';
 import { supabase } from '../supabaseClient';
 import imageCompression from 'browser-image-compression';
 import { Scanner } from '@yudiel/react-qr-scanner';
 
-export default function VerificationPage() {
-  const { user } = useAuth();
-  
-  const userIdentifier = user?.email || 'nieznajomy';
+// Wszystkie operacje na salach wykonuje serwer (api/skaner.js).
+const skaner = (action, input) => authedPost('/api/skaner', { action, ...input });
 
+export default function VerificationPage() {
   // === STANY GŁÓWNE ===
   const [scanResult, setScanResult] = useState(null);
   const [roomData, setRoomData] = useState(null);
@@ -30,54 +29,19 @@ export default function VerificationPage() {
   const [handoverData, setHandoverData] = useState(null); 
   const [enteredPin, setEnteredPin] = useState(''); 
 
-  useEffect(() => {
-    const checkBlacklist = async () => {
-      if (!user) return;
-      const { data } = await supabase
-        .from('blacklist_violations')
-        .select('*')
-        .eq('user_id', userIdentifier) 
-        .gte('valid_until', new Date().toISOString());
-      
-      if (data && data.length > 0) {
-        alert("Odmowa dostępu. Masz aktywną blokadę nałożoną przez Zarząd.");
-        window.location.href = '/'; 
-      }
-    };
-    checkBlacklist();
-  }, [user, userIdentifier]);
-
   const handleScan = async (qrHash) => {
     if (!qrHash) return;
     setIsScanning(false);
     setIsLoading(true);
 
     try {
-      const { data: room, error: roomErr } = await supabase
-        .from('rooms')
-        .select('*')
-        .eq('qr_hash', qrHash)
-        .single();
-
-      if (roomErr || !room) throw new Error("Nieprawidłowy kod QR sali.");
-      setRoomData(room);
+      const result = await skaner('scan', { qrHash });
+      setRoomData(result.room);
       setScanResult(qrHash);
-
-      const { data: session } = await supabase
-        .from('room_sessions')
-        .select('*')
-        .eq('room_id', room.id)
-        .eq('status', 'ONGOING')
-        .maybeSingle();
-
-      if (session) {
-        if (session.host_id === userIdentifier) { 
-          setActiveSession(session);
-        } else {
-          setOccupiedSession(session);
-          const nameFromEmail = session.host_id.split('@')[0];
-          setOccupantName(nameFromEmail);
-        }
+      if (result.activeSession) setActiveSession(result.activeSession);
+      if (result.occupiedSession) {
+        setOccupiedSession(result.occupiedSession);
+        setOccupantName(result.occupiedSession.occupant);
       }
     } catch (err) {
       alert(err.message);
@@ -87,37 +51,27 @@ export default function VerificationPage() {
     }
   };
 
-  // === NOWOŚĆ: Funkcja do wgrywania wielu plików (zdjęcia skompresowane, wideo do 20MB) ===
+  // Zdjęcia są kompresowane, wideo do 20 MB. Serwer wydaje jednorazowe adresy do wgrania; zwracamy ścieżki plików.
   const uploadMediaFiles = async (files, type) => {
-    const uploadedUrls = [];
-    const safeEmail = userIdentifier.replace(/[^a-zA-Z0-9]/g, '_');
-
-    for (let file of files) {
-      let fileToUpload = file;
-      let ext = file.name.split('.').pop() || 'webp';
-
+    const prepared = [];
+    for (const file of files) {
       if (file.type.startsWith('image/')) {
-        const options = { maxSizeMB: 0.3, maxWidthOrHeight: 1280, useWebWorker: true };
-        fileToUpload = await imageCompression(file, options);
-        ext = 'webp';
-      } else if (file.type.startsWith('video/')) {
-        // Wideo nie kompresujemy w przeglądarce, ale blokujemy gigantyczne pliki
+        const compressed = await imageCompression(file, { maxSizeMB: 0.3, maxWidthOrHeight: 1280, useWebWorker: true });
+        prepared.push({ file: compressed, ext: 'webp' });
+      } else {
         if (file.size > 20 * 1024 * 1024) {
           throw new Error("Plik wideo jest za duży. Maksymalny rozmiar to 20MB (około 10-15 sekund).");
         }
+        prepared.push({ file, ext: (file.name.split('.').pop() || 'mp4').toLowerCase() });
       }
-
-      const fileName = `${roomData.id}/${safeEmail}_${type}_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-      
-      const { error } = await supabase.storage.from('room-photos').upload(fileName, fileToUpload, { contentType: fileToUpload.type });
-      if (error) throw error;
-      
-      const { data: publicUrlData } = supabase.storage.from('room-photos').getPublicUrl(fileName);
-      uploadedUrls.push(publicUrlData.publicUrl);
     }
-    
-    // Zwracamy połączone linki jako jeden string
-    return uploadedUrls.join(','); 
+    const { uploads } = await skaner('uploadUrls', { qrHash: scanResult, type, extensions: prepared.map((p) => p.ext) });
+    for (const [i, { path, token }] of uploads.entries()) {
+      const { file } = prepared[i];
+      const { error } = await supabase.storage.from('room-photos').uploadToSignedUrl(path, token, file, { contentType: file.type });
+      if (error) throw error;
+    }
+    return uploads.map((u) => u.path);
   };
 
   const handleMediaChange = (e) => {
@@ -130,18 +84,10 @@ export default function VerificationPage() {
     setIsLoading(true);
 
     try {
-        const mediaUrlsString = await uploadMediaFiles(mediaFiles, 'checkin');
-        
-        const { data, error } = await supabase.from('room_sessions').insert([{
-          room_id: roomData.id, 
-          host_id: userIdentifier, 
-          purpose: purpose, 
-          check_in_photo_url: mediaUrlsString // Zapisujemy złączone linki
-        }]).select().single();
-
-      if (error) throw error;
+        const paths = await uploadMediaFiles(mediaFiles, 'checkin');
+        const data = await skaner('checkIn', { qrHash: scanResult, purpose, paths });
       alert("Wejście zarejestrowane! Jesteś teraz Gospodarzem sali.");
-      setActiveSession(data);
+      setActiveSession(data.activeSession);
       setMediaFiles([]); // Resetujemy formularz
     } catch (err) { 
       console.error(err);
@@ -158,15 +104,8 @@ export default function VerificationPage() {
     setIsLoading(true);
 
     try {
-      const mediaUrlsString = await uploadMediaFiles(mediaFiles, 'checkout');
-      const { error } = await supabase.from('room_sessions').update({
-        check_out_time: new Date().toISOString(), 
-        check_out_photo_url: mediaUrlsString, // Zapisujemy złączone linki
-        checklist_completed: true, 
-        status: 'COMPLETED'
-      }).eq('id', activeSession.id);
-
-      if (error) throw error;
+      const paths = await uploadMediaFiles(mediaFiles, 'checkout');
+      await skaner('checkOut', { qrHash: scanResult, paths, checks });
       alert("Wyjście zarejestrowane. Dziękujemy za porządek!");
       window.location.reload(); 
     } catch (err) { 
@@ -179,20 +118,12 @@ export default function VerificationPage() {
 
   const initiateHandover = async () => {
     setIsLoading(true);
-    const pin = Math.floor(1000 + Math.random() * 9000).toString(); 
-    
     try {
-      const { data, error } = await supabase.from('session_handovers').insert([{
-        original_session_id: activeSession.id, 
-        from_user_id: userIdentifier, 
-        handover_pin: pin
-      }]).select().single();
-
-      if (error) throw error;
+      const data = await skaner('startHandover', { qrHash: scanResult });
       setHandoverData(data);
     } catch (err) { 
       console.error(err);
-      alert("Błąd generowania PINu."); 
+      alert(err.message || "Błąd generowania PINu."); 
     } finally { 
       setIsLoading(false); 
     }
@@ -202,7 +133,7 @@ export default function VerificationPage() {
     let interval;
     if (handoverData && handoverData.status === 'PENDING') {
       interval = setInterval(async () => {
-        const { data } = await supabase.from('session_handovers').select('status').eq('id', handoverData.id).single();
+        const data = await skaner('handoverStatus', { id: handoverData.id }).catch(() => null);
         if (data && data.status === 'ACCEPTED') {
           alert("Sukces! Twój znajomy poprawnie przejął salę. Jesteś oficjalnie zwolniony z odpowiedzialności za tę przestrzeń.");
           window.location.reload(); 
@@ -218,30 +149,7 @@ export default function VerificationPage() {
     setIsLoading(true);
 
     try {
-      const { data: handover, error: handoverErr } = await supabase.from('session_handovers')
-        .select('*').eq('original_session_id', occupiedSession.id).eq('handover_pin', enteredPin).eq('status', 'PENDING').single();
-
-      if (handoverErr || !handover) throw new Error("Błędny PIN lub brak aktywnej prośby o przejęcie.");
-
-      await supabase.from('session_handovers').update({ 
-        status: 'ACCEPTED', 
-        to_user_id: userIdentifier, 
-        resolved_at: new Date().toISOString() 
-      }).eq('id', handover.id);
-
-      await supabase.from('room_sessions').update({ 
-        status: 'HANDED_OVER', 
-        check_out_time: new Date().toISOString() 
-      }).eq('id', occupiedSession.id);
-
-      const { data: newSession, error: newSessErr } = await supabase.from('room_sessions').insert([{
-        room_id: roomData.id, 
-        host_id: userIdentifier, 
-        purpose: `Przejęcie sali po: ${occupantName}`, 
-        check_in_photo_url: occupiedSession.check_in_photo_url
-      }]).select().single();
-
-      if (newSessErr) throw newSessErr;
+      const { activeSession: newSession } = await skaner('acceptHandover', { qrHash: scanResult, pin: enteredPin });
 
       alert(`Przejąłeś odpowiedzialność za salę ${roomData.name}! Jesteś nowym Gospodarzem.`);
       setOccupiedSession(null);

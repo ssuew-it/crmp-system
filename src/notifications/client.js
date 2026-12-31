@@ -25,7 +25,10 @@ export async function authedPost(url, payload, method = 'POST') {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    const { error } = await res.json().catch(() => ({}));
+    throw new Error(error || `HTTP ${res.status}`);
+  }
   return res.json();
 }
 
