@@ -411,6 +411,13 @@ export default function SalaKalendar({ onBack }) {
   const [showReservationModal, setShowModal] = useState(false);
   const tooltipRef = useRef();
 
+  const formatSalaError = (msg) => {
+    if (typeof msg === 'string' && msg.includes('Prace serwisowe')) {
+      return 'System planów zajęć UEW jest obecnie niedostępny (trwają prace serwisowe po stronie uczelni). Spróbuj ponownie później.';
+    }
+    return msg;
+  };
+
   const gasJson = async url => {
     const r = await gasFetch(url), text = await r.text();
     if (text.trimStart().startsWith('<')) throw new Error('Backend zwrócił HTML — sprawdź wdrożenie Apps Script.');
@@ -420,8 +427,8 @@ export default function SalaKalendar({ onBack }) {
   useEffect(() => {
     setLoading(l => ({...l, rooms:true}));
     gasJson(`${AS_URL}&action=getSalaList`)
-      .then(j => { if (j.success) setRooms(j.data); else setError(j.error); })
-      .catch(e => setError(e.message))
+      .then(j => { if (j.success) setRooms(j.data); else setError(formatSalaError(j.error)); })
+      .catch(e => setError(formatSalaError(e.message)))
       .finally(() => setLoading(l => ({...l, rooms:false})));
   }, []);
 
@@ -429,8 +436,8 @@ export default function SalaKalendar({ onBack }) {
     if (!selectedRoom) return;
     setLoading(l => ({...l, schedule:true})); setError(null);
     gasJson(`${AS_URL}&action=getSalaSchedule&id=${selectedRoom.id}&mon=${weekMonday}`)
-      .then(j => { if (j.success) setSchedule(j.data); else setError(j.error); })
-      .catch(e => setError(e.message))
+      .then(j => { if (j.success) setSchedule(j.data); else setError(formatSalaError(j.error)); })
+      .catch(e => setError(formatSalaError(e.message)))
       .finally(() => setLoading(l => ({...l, schedule:false})));
   }, [selectedRoom, weekMonday]);
 

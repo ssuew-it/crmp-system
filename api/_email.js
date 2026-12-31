@@ -1,6 +1,6 @@
 // api/_email.js
 // Shared email utilities for all Resend transactional email handlers.
-// Imported by: approve-request.js, reject-request.js, request-access.js
+// Imported by: request-access.js
 
 /**
  * Verified sender address.

@@ -1,11 +1,15 @@
 import { loginWithGoogle } from "../firebase";
 import { useAuth } from "../context/AuthContext";
+import { ThemeSwitcher } from "../context/ThemeContext";
 
 export default function LoginPage() {
   const { authError } = useAuth();
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 relative overflow-hidden">
+      <div className="fixed top-6 right-6 z-50">
+        <ThemeSwitcher />
+      </div>
       
       {/* TŁO */}
       <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `url('/logo.png')`, backgroundRepeat: 'no-repeat', backgroundPosition: 'center', backgroundSize: '80%', filter: 'grayscale(100%)' }}></div>
