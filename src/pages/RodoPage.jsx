@@ -704,6 +704,7 @@ export default function RodoPage() {
 
     // Kontener musi być widoczny — html2canvas nie renderuje elementów ukrytych
     const container = document.createElement('div');
+    container.className = 'papier';
     container.style.cssText = 'position:fixed;top:0;left:0;width:794px;background:white;font-family:Arial,sans-serif;font-size:11px;z-index:100000;padding:0;margin:0;';
     container.innerHTML = htmlContent;
 

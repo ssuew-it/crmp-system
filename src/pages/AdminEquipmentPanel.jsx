@@ -608,7 +608,7 @@ export default function AdminEquipmentPanel() {
             <div className={`text-[10px] font-black uppercase tracking-widest ${step >= 3 ? 'text-blue-400' : 'text-slate-500'}`}>3. Protokół</div>
           </div>
 
-          <div className={`w-full ${step === 3 ? 'max-w-[210mm] p-6 md:p-10' : 'max-w-3xl p-5'} bg-white rounded-2xl shadow-xl print:shadow-none print:max-w-none print:w-full print:rounded-none print:p-0`}>
+          <div className={`w-full ${step === 3 ? 'papier max-w-[210mm] p-6 md:p-10' : 'max-w-3xl p-5'} bg-white rounded-2xl shadow-xl print:shadow-none print:max-w-none print:w-full print:rounded-none print:p-0`}>
             
             {step === 1 && (
               <div className="animate-fadeIn">
@@ -929,7 +929,7 @@ export default function AdminEquipmentPanel() {
               </div>
             </div>
           ) : (
-            <div className="w-full max-w-[210mm] bg-white p-6 md:p-10 rounded-[2rem] shadow-2xl animate-fadeIn print:shadow-none print:w-full print:rounded-none">
+            <div className="papier w-full max-w-[210mm] bg-white p-6 md:p-10 rounded-[2rem] shadow-2xl animate-fadeIn print:shadow-none print:w-full print:rounded-none">
               
               {returnStep === 1 && (
                 <div className="animate-fadeIn">
@@ -1053,7 +1053,7 @@ export default function AdminEquipmentPanel() {
       {/* TRYB 4: WINDYKACJA / SZKODA (ZAŁĄCZNIK 8) */}
       {/* ========================================================= */}
       {adminMode === 'windykacja' && (
-        <div className={`w-full ${showSummonsDocument ? 'max-w-[210mm] p-8 md:p-16' : 'max-w-3xl p-8'} bg-white rounded-[2rem] shadow-2xl print:shadow-none print:max-w-none print:w-full print:rounded-none animate-fadeIn`}>
+        <div className={`w-full ${showSummonsDocument ? 'papier max-w-[210mm] p-8 md:p-16' : 'max-w-3xl p-8'} bg-white rounded-[2rem] shadow-2xl print:shadow-none print:max-w-none print:w-full print:rounded-none animate-fadeIn`}>
           {!showSummonsDocument ? (
             <div className="animate-fadeIn">
               <div className="flex items-center gap-4 mb-6">

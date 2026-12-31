@@ -58,7 +58,7 @@ export default function CalendarSelectionPage() {
         <h1 className="text-3xl md:text-5xl font-black text-slate-900 mb-2">Wybierz Tryb Kalendarza</h1>
         <p className="text-slate-500 mb-12 font-medium">Zakres dostępnych sal różni się w zależności od podmiotu.</p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
           {/* OPCJA 1: SAMORZĄD */}
           <Link to="/kalendarz/samorzad" className="group relative bg-white border border-slate-200 p-8 rounded-[2.5rem] shadow-xl hover:shadow-2xl hover:border-emerald-400 transition-all text-center flex flex-col items-center">
@@ -71,16 +71,6 @@ export default function CalendarSelectionPage() {
               Dostęp do wszystkich przestrzeni samorządowych (110&nbsp;L,&nbsp;106&nbsp;L,&nbsp;101&nbsp;L).
             </p>
             <span className="text-emerald-600 font-bold uppercase text-xs tracking-widest group-hover:translate-x-2 transition-transform">Otwórz pełny kalendarz →</span>
-          </Link>
-
-          {/* OPCJA 2: ORGANIZACJE — WYGASZONY */}
-          <Link to="/kalendarz/organizacje" className="group bg-white border border-slate-200 p-8 rounded-[2.5rem] shadow-md opacity-60 grayscale transition-all text-center flex flex-col items-center">
-            <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center text-3xl mb-5">🎓</div>
-            <h2 className="text-xl font-black text-slate-500 mb-2">Dla Organizacji Studenckich</h2>
-            <p className="text-sm text-slate-400 mb-5">
-              Kalendarz został wygaszony — rezerwacje są nieaktywne.
-            </p>
-            <span className="text-slate-400 font-bold uppercase text-xs tracking-widest">Wygaszony</span>
           </Link>
 
           {/* OPCJA 3: PLAN SAL UEW */}
