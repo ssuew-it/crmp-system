@@ -1,3 +1,4 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect } from 'react';
 import {
   Archive, ChevronRight, ArrowUp, CheckSquare, Square,
@@ -314,7 +315,7 @@ const CL_ODDANIE = [
 // PLAN ARCHIWIZACJI — stałe, dane i komponenty
 // ─────────────────────────────────────────────────────────────
 
-const ARCHIWUM_URL = '/api/archiwum-proxy';
+import { ARCHIVE_API_URL as ARCHIWUM_URL } from '../config';
 
 const STATUS = {
   ZALEGŁE:        { label: 'Zaległe',        bg: 'bg-red-100',     text: 'text-red-700',    dot: '#ef4444', order: 1 },
@@ -641,7 +642,7 @@ function PlanArchiwizacji({ isAdmin }) {
 
   const fetchPlan = async () => {
     try {
-      const res = await fetch(`${ARCHIWUM_URL}?action=getPlan&t=${Date.now()}`);
+      const res = await gasFetch(`${ARCHIWUM_URL}&action=getPlan&t=${Date.now()}`);
       const json = await res.json();
       if (json.teczki) { setData(json); }
       else { const loc = loadLocal(); setData(loc ?? SAMPLE_DATA); }
@@ -681,7 +682,7 @@ function PlanArchiwizacji({ isAdmin }) {
   const handleSave = async (updated) => {
     setSaving(true);
     try {
-      await fetch(ARCHIWUM_URL, {
+      await gasFetch(ARCHIWUM_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'updateTeczka', teczka: updated }),

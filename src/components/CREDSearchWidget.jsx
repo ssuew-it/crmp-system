@@ -1,3 +1,4 @@
+import { gasFetch } from '../gasClient';
 import { useState, useRef, useCallback } from 'react';
 import { CRED_API_URL } from '../config';
 
@@ -182,7 +183,7 @@ export default function CREDSearchWidget() {
     setShowTimeline(false);
 
     try {
-      const res  = await fetch(`${CRED_API_URL}?znak=${encodeURIComponent(q)}`);
+      const res  = await gasFetch(`${CRED_API_URL}&znak=${encodeURIComponent(q)}`);
       const data = await res.json();
       if (data.error) setError(data.error);
       else            setResult(data);
@@ -202,7 +203,7 @@ export default function CREDSearchWidget() {
     setShowTimeline(true);
     setIsLoadingTL(true);
     try {
-      const res  = await fetch(`${CRED_API_URL}?znak=${encodeURIComponent(result.znak)}&timeline=1`);
+      const res  = await gasFetch(`${CRED_API_URL}&znak=${encodeURIComponent(result.znak)}&timeline=1`);
       const data = await res.json();
       if (!data.error) setTimeline(data);
     } catch {

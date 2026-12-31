@@ -1,14 +1,15 @@
-// Centralny rejestr URL-ów Google Apps Script (TD-01)
-// Zmiana adresu GAS = edycja tylko tego pliku
+// Adresy modułów opartych na Google Apps Script. Ruch idzie przez api/gas.js,
+// który sprawdza uprawnienia (src/data/backends.js). Używaj gasFetch z src/gasClient.js,
+// a kolejne parametry doklejaj przez "&".
+const gas = (target) => `/api/gas?target=${target}`;
 
-// Baza Sprzętu + Wydawanie + Apteczki (CRW — Central Resource Warehouse)
-export const CRW_API_URL = "https://script.google.com/macros/s/AKfycbyRZFBR-7Lo2I-hXnFykVV5Bose6Z4tv7Hp7Si5LGV9lsiVdx8pCIKXBy_Z5eytRHQzGg/exec";
-
-// Wyszukiwarka CRED (status spraw)
-export const CRED_API_URL = "https://script.google.com/macros/s/AKfycbzAvKdBA-8C773HeI9AjGsGh-xtzplOwnHrlXEkqS7ELN2FkRnlRGFgpkAAmZGDeWRkvA/exec";
-
-// Tablica ogłoszeń (Dashboard)
-export const NOTICES_API_URL = "https://script.google.com/macros/s/AKfycbxiFv70EvHp709-j4Lrxm7mbnxgybCXuzkgUubNQedCuc4EuanK3lxUttQwpvgE1UGyng/exec";
-
-// Kalendarz (Rezerwacje sal i przestrzeni)
-export const CALENDAR_API_URL = "https://script.google.com/macros/s/AKfycbwy2oHgy_tsWrrSQ39XRteKuxjRK46yiMvsYDqT-Z4xOUUhfkCAzGMLzXs-i8ckIIBxhg/exec";
+export const CRW_API_URL = gas('sprzet');
+export const CRED_API_URL = gas('cred');
+export const NOTICES_API_URL = gas('ogloszenia');
+export const CALENDAR_API_URL = gas('kalendarz');
+export const DOCS_API_URL = gas('dokumenty');
+export const STANDS_API_URL = gas('standy');
+export const MAP_API_URL = gas('mapa');
+export const ARCHIVE_API_URL = gas('archiwum');
+export const PROJECTS_API_URL = gas('projekty');
+export const ROOM_PLAN_API_URL = gas('planSal');

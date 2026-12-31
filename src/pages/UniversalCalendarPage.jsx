@@ -1,7 +1,8 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwy2oHgy_tsWrrSQ39XRteKuxjRK46yiMvsYDqT-Z4xOUUhfkCAzGMLzXs-i8ckIIBxhg/exec';
+import { CALENDAR_API_URL as GOOGLE_SHEETS_URL } from '../config';
 const HOURS = Array.from({ length: 24 }, (_, i) => i); 
 
 // Kalendarz Organizacji Studenckich wygaszony — brak sal campusowych.
@@ -37,7 +38,7 @@ export default function UniversalCalendarPage() {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(GOOGLE_SHEETS_URL);
+      const response = await gasFetch(GOOGLE_SHEETS_URL);
       const data = await response.json();
       if (!data.error) setCalendarData(data);
     } catch (error) {
@@ -131,7 +132,7 @@ export default function UniversalCalendarPage() {
 
     setIsSubmitting(true);
     try {
-      await fetch(GOOGLE_SHEETS_URL, {
+      await gasFetch(GOOGLE_SHEETS_URL, {
         method: 'POST',
         body: JSON.stringify({ action: "submitBooking", ...bookingForm })
       });

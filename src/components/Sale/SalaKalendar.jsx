@@ -1,6 +1,7 @@
+import { gasFetch } from '../../gasClient';
 import { useState, useEffect, useMemo, useRef } from 'react';
 
-const AS_URL = import.meta.env.VITE_AS_SALA_URL || import.meta.env.VITE_AS_URL;
+import { ROOM_PLAN_API_URL as AS_URL } from '../../config';
 const HOURS     = ['8:00','9:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
 const DAY_NAMES = ['Pon','Wt','Śr','Cz','Pi','So','Ni'];
 
@@ -418,24 +419,23 @@ export default function SalaKalendar({ onBack }) {
   };
 
   const gasJson = async url => {
-    const r = await fetch(url), text = await r.text();
+    const r = await gasFetch(url), text = await r.text();
     if (text.trimStart().startsWith('<')) throw new Error('Backend zwrócił HTML — sprawdź wdrożenie Apps Script.');
     return JSON.parse(text);
   };
 
   useEffect(() => {
-    if (!AS_URL) { setError('Brak VITE_AS_SALA_URL.'); return; }
     setLoading(l => ({...l, rooms:true}));
-    gasJson(`${AS_URL}?action=getSalaList`)
+    gasJson(`${AS_URL}&action=getSalaList`)
       .then(j => { if (j.success) setRooms(j.data); else setError(formatSalaError(j.error)); })
       .catch(e => setError(formatSalaError(e.message)))
       .finally(() => setLoading(l => ({...l, rooms:false})));
   }, []);
 
   useEffect(() => {
-    if (!selectedRoom || !AS_URL) return;
+    if (!selectedRoom) return;
     setLoading(l => ({...l, schedule:true})); setError(null);
-    gasJson(`${AS_URL}?action=getSalaSchedule&id=${selectedRoom.id}&mon=${weekMonday}`)
+    gasJson(`${AS_URL}&action=getSalaSchedule&id=${selectedRoom.id}&mon=${weekMonday}`)
       .then(j => { if (j.success) setSchedule(j.data); else setError(formatSalaError(j.error)); })
       .catch(e => setError(formatSalaError(e.message)))
       .finally(() => setLoading(l => ({...l, schedule:false})));

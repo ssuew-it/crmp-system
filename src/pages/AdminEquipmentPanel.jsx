@@ -1,3 +1,4 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -5,6 +6,7 @@ import SignaturePad from '../components/SignaturePad';
 import { RETURN_DECISIONS, toggleDecision, validateReturnItems, buildReturnRowsHTML } from '../components/zwrotUtils';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
+import { CRW_API_URL as API_URL } from '../config';
 
 export default function AdminEquipmentPanel() {
   const { user, userRole } = useAuth();
@@ -75,8 +77,6 @@ export default function AdminEquipmentPanel() {
   const [isTogglingService, setIsTogglingService] = useState(false);
   const [serwisSearch, setSerwisSearch] = useState('');
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbyRZFBR-7Lo2I-hXnFykVV5Bose6Z4tv7Hp7Si5LGV9lsiVdx8pCIKXBy_Z5eytRHQzGg/exec";
-
   const fetchAllData = () => {
     setIsLoadingReports(true);
     setReportsError(null);
@@ -85,7 +85,7 @@ export default function AdminEquipmentPanel() {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-    fetch(API_URL, { signal: controller.signal })
+    gasFetch(API_URL, { signal: controller.signal })
       .then(res => res.json())
       .then(data => {
         clearTimeout(timeoutId);
@@ -136,7 +136,7 @@ export default function AdminEquipmentPanel() {
     setReportsError(null);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
-    fetch(API_URL, { signal: controller.signal })
+    gasFetch(API_URL, { signal: controller.signal })
       .then(res => res.json())
       .then(data => {
         clearTimeout(timeoutId);
@@ -179,7 +179,7 @@ export default function AdminEquipmentPanel() {
   useEffect(() => {
     if (step === 2 && adminMode === 'wydawanie') {
       setDocNumber('Pobieranie...');
-      fetch(`${API_URL}?action=getNextNumber`)
+      gasFetch(`${API_URL}&action=getNextNumber`)
         .then(res => res.json())
         .then(data => {
           if (data.docNumber) setDocNumber(data.docNumber);
@@ -229,7 +229,7 @@ export default function AdminEquipmentPanel() {
       organizacja: approvalModal.organizacja, sprzetKody: approvalModal.sprzetKody
     };
     try {
-      const response = await fetch(API_URL, {
+      const response = await gasFetch(API_URL, {
         method: 'POST', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
@@ -249,14 +249,14 @@ export default function AdminEquipmentPanel() {
   const handleRejectReservation = async (id) => {
     setIsUpdatingStatus(true);
     try {
-      await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: "updateRezerwacjaStatus", id: id, status: "Odrzucone" }) });
+      await gasFetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: "updateRezerwacjaStatus", id: id, status: "Odrzucone" }) });
     } catch (err) { alert("Błąd połączenia — odrzucenie NIE zostało zapisane. Spróbuj ponownie."); } finally { fetchAllData(); setIsUpdatingStatus(false); }
   };
 
   const resolveFirstAidReport = async (reportId) => {
     setIsUpdatingStatus(true);
     try {
-      const response = await fetch(API_URL, {
+      const response = await gasFetch(API_URL, {
         method: 'POST', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: "zamknijZgloszenieApteczki", id: reportId, adminOsoba: user?.email })
@@ -323,10 +323,11 @@ export default function AdminEquipmentPanel() {
       action: "zapiszWydanie", nrPorozumienia: docNumber, osoba: borrower.name, albumId: borrower.albumId, organizacja: borrower.organization, sprzet: equipmentList, sprzetTabelaHTML, dateFrom: `${borrower.dateFrom.replace('T', ' ')}`, dateTo: `${borrower.dateTo.replace('T', ' ')}`, location: borrower.location || "Brak", address: borrower.address || "Brak", phone: borrower.phone || "Brak", email: borrower.email, adminName: `${borrower.adminName} (${borrower.adminRole})`, sigBorrower: sigBorrowerData, sigAdmin: sigAdminData
     };
     try {
-      const response = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const response = await gasFetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const resData = await response.json();
+      if (resData.error || resData.success === false) throw new Error(resData.error || resData.message || 'Nieznany błąd');
       alert(`Wydanie sfinalizowane! \nCyfrowy PDF został zapisany na Dysku.\nLink: ${resData.link}`);
-    } catch (error) { alert("Pomyślnie przetworzono procedurę wydania."); } finally { 
+    } catch (error) { alert(`Nie udało się potwierdzić zapisu wydania (${error.message}). Sprawdź w zakładce „Zwroty”, czy wydanie jest na liście, zanim powtórzysz.`); } finally { 
       setStep(1); setSelectedItems([]); setBorrower({name: '', albumId: '', organization: '', address: '', phone: '', email: '', dateFrom: '', dateTo: '', location: '', adminName: '', adminRole: 'Członek Zarządu SSUEW'}); clearSignatures(); setDocNumber('GENEROWANIE...');
       setTimeout(() => fetchAllData(), 500); setIsVerifying(false); 
     }
@@ -363,10 +364,11 @@ export default function AdminEquipmentPanel() {
       sigBorrower: sigBorrowerData,
     };
     try {
-      const response = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const response = await gasFetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const resData = await response.json().catch(() => ({}));
+      if (resData.error || resData.success === false) throw new Error(resData.error || resData.message || 'Nieznany błąd');
       alert(`Sprzęt z porozumienia ${targetId} został poprawnie zwrócony na stan!${resData.link ? `\nPDF: ${resData.link}` : ''}${resData.message ? `\n${resData.message}` : ''}`);
-    } catch (err) { alert("Zakończono proces zwrotu."); } finally {
+    } catch (err) { alert(`Nie udało się potwierdzić zapisu zwrotu (${err.message}). Sprawdź listę wydań, zanim powtórzysz.`); } finally {
       setSelectedReturn(null); setReturnStep(1); clearSignatures(); setBorrower({...borrower, adminName: ''});
       setTimeout(() => fetchAllData(), 500); setIsVerifying(false);
     }
@@ -382,14 +384,14 @@ export default function AdminEquipmentPanel() {
         backgroundColor: '#ffffff',
         ignoreElements: (node) => node.classList && node.classList.contains('print:hidden'),
       });
-      const imgData = shot.toDataURL('image/png');
+      const imgData = shot.toDataURL('image/jpeg', 0.92);
       const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
       let renderW = pageWidth;
       let renderH = (shot.height * renderW) / shot.width;
       if (renderH > pageHeight) { renderH = pageHeight; renderW = (shot.width * renderH) / shot.height; }
-      pdf.addImage(imgData, 'PNG', (pageWidth - renderW) / 2, 0, renderW, renderH);
+      pdf.addImage(imgData, 'JPEG', (pageWidth - renderW) / 2, 0, renderW, renderH);
       const pdfBase64 = pdf.output('datauristring').split(',')[1];
       const filename = `SZKODA-${today.replace(/\./g, '-')}-${(summonsData.perpetrator || 'X').replace(/\s+/g, '_')}.pdf`;
       const payload = {
@@ -401,7 +403,7 @@ export default function AdminEquipmentPanel() {
         equipmentName: summonsData.equipmentName,
         damageType: summonsData.damageType,
       };
-      const response = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const response = await gasFetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const resData = await response.json().catch(() => ({}));
       if (resData.success) {
         alert(`Protokół Szkody zapisany!\nPDF: ${resData.link || 'Zapisano na Dysku'}`);
@@ -442,7 +444,7 @@ export default function AdminEquipmentPanel() {
     const inService = item.status === 'maintenance';
     const newUwagi = inService ? '' : 'USZKODZONY - w serwisie';
     try {
-      await fetch(API_URL, {
+      await gasFetch(API_URL, {
         method: 'POST', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: "setSerwisStatus", kodQR: item.id, uwagi: newUwagi })

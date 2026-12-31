@@ -1,10 +1,10 @@
+import { gasFetch } from '../gasClient';
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { canManage } from '../data/roles';
 import { MapPin, Flag, Search, Map, List } from 'lucide-react';
 
-// Proxy przez Vercel API route — omija CORS Google Apps Script
-const DATA_URL = "/api/gas-proxy";
+import { MAP_API_URL as DATA_URL } from '../config';
 
 // Konwertuje link Google Drive (viewer) na bezpośredni URL obrazka
 const toDriveImg = (url) => {
@@ -126,7 +126,7 @@ export default function MapPage() {
     if (!force && allPosters.length > 0) return; // already loaded — skip re-fetch
     setPostersLoading(true);
     try {
-      const res = await fetch(`${DATA_URL}?action=getAllPosters&t=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
+      const res = await gasFetch(`${DATA_URL}&action=getAllPosters&t=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
       const data = await res.json();
       setAllPosters(data.posters || []);
     } catch (err) {
@@ -139,7 +139,7 @@ export default function MapPage() {
 
   const fetchData = (silent = false) => {
     if (!silent) setLoading(true);
-    fetch(`${DATA_URL}?t=${Date.now()}`)
+    gasFetch(`${DATA_URL}&t=${Date.now()}`)
       .then(res => res.json())
       .then(json => {
         const locs = json.locations || [];
@@ -242,7 +242,7 @@ export default function MapPage() {
     };
 
     try {
-      const response = await fetch(DATA_URL, {
+      const response = await gasFetch(DATA_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -297,7 +297,7 @@ export default function MapPage() {
     };
 
     try {
-      await fetch(DATA_URL, {
+      await gasFetch(DATA_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -333,7 +333,7 @@ export default function MapPage() {
     setHistoryError(null);
     setLocationHistory([]);
     try {
-      const res = await fetch(`${DATA_URL}?action=getHistory&locationId=${encodeURIComponent(locationId)}&t=${Date.now()}`);
+      const res = await gasFetch(`${DATA_URL}&action=getHistory&locationId=${encodeURIComponent(locationId)}&t=${Date.now()}`);
       const data = await res.json();
       setLocationHistory(data.history || []);
     } catch (err) {
@@ -349,7 +349,7 @@ export default function MapPage() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await fetch(DATA_URL, {
+      await gasFetch(DATA_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -404,7 +404,7 @@ export default function MapPage() {
             status: posterForm.status,
             uwagi: posterForm.uwagi,
           };
-      await fetch(DATA_URL, {
+      await gasFetch(DATA_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
