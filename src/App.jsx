@@ -186,7 +186,7 @@ function AppContent() {
         <Route path="/login" element={!user ? <LoginPage /> : <Navigate to="/" />} />
         <Route path="/wniosek" element={<AccessRequestPage />} />
         <Route path="/wnioski" element={<AdminRoute><AccessRequestsPanel /></AdminRoute>} />
-        <Route path="/skaner" element={<VerificationPage />} />
+        <Route path="/skaner" element={<ProtectedRoute><VerificationPage /></ProtectedRoute>} />
 
         {/* CHRONIONE */}
         <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
