@@ -164,6 +164,20 @@
 /* ========================================== */
 /* TRYB CIEMNY (html.dark)                    */
 /* ========================================== */
+/* .papier = dokument, który zawsze jest biały (protokoły, podpisy, PDF-y). */
+/* Reguły poniżej omijają .papier i wszystko w środku.                      */
+.papier {
+  color: #0f172a;
+  color-scheme: light;
+}
+
+@media print {
+  html.dark #root > div {
+    background: white !important;
+    transition: none !important;
+  }
+}
+
 @media screen {
   html.dark body {
     background-color: #0b1120;
@@ -172,75 +186,245 @@
   }
 
   /* Powierzchnie */
-  html.dark .bg-white { background-color: #111827 !important; }
-  html.dark .bg-white\/95 { background-color: rgba(17, 24, 39, 0.95) !important; }
-  html.dark .bg-white\/90 { background-color: rgba(17, 24, 39, 0.9) !important; }
-  html.dark .bg-white\/80 { background-color: rgba(17, 24, 39, 0.85) !important; }
-  html.dark .bg-white\/70 { background-color: rgba(17, 24, 39, 0.78) !important; }
-  html.dark .bg-slate-50 { background-color: #0b1120 !important; }
-  html.dark .bg-slate-50\/80 { background-color: rgba(15, 23, 42, 0.85) !important; }
-  html.dark .bg-slate-100 { background-color: #1e293b !important; }
-  html.dark .bg-slate-200 { background-color: #334155 !important; }
-  html.dark .bg-gray-50 { background-color: #0b1120 !important; }
-  html.dark .bg-gray-100 { background-color: #1e293b !important; }
+  html.dark .bg-gray-100:not(.papier, .papier *),
+  html.dark .bg-slate-100:not(.papier, .papier *) { background-color: #1e293b !important; }
+  html.dark .bg-gray-200:not(.papier, .papier *),
+  html.dark .bg-slate-200:not(.papier, .papier *) { background-color: #334155 !important; }
+  html.dark .bg-gray-50:not(.papier, .papier *),
+  html.dark .bg-slate-50:not(.papier, .papier *) { background-color: #0b1120 !important; }
+  html.dark .bg-slate-100\/50:not(.papier, .papier *) { background-color: rgba(30, 41, 59, 0.5) !important; }
+  html.dark .bg-slate-200\/50:not(.papier, .papier *) { background-color: rgba(51, 65, 85, 0.5) !important; }
+  html.dark .bg-slate-200\/60:not(.papier, .papier *) { background-color: rgba(51, 65, 85, 0.6) !important; }
+  html.dark .bg-slate-50\/30:not(.papier, .papier *),
+  html.dark .bg-slate-50\/50:not(.papier, .papier *) { background-color: rgba(11, 17, 32, 0.5) !important; }
+  html.dark .bg-slate-50\/60:not(.papier, .papier *) { background-color: rgba(11, 17, 32, 0.6) !important; }
+  html.dark .bg-slate-50\/80:not(.papier, .papier *) { background-color: rgba(11, 17, 32, 0.8) !important; }
+  html.dark .bg-white:not(.papier, .papier *) { background-color: #111827 !important; }
+  html.dark .bg-white\/50:not(.papier, .papier *) { background-color: rgba(17, 24, 39, 0.5) !important; }
+  html.dark .bg-white\/70:not(.papier, .papier *) { background-color: rgba(17, 24, 39, 0.7) !important; }
+  html.dark .bg-white\/80:not(.papier, .papier *) { background-color: rgba(17, 24, 39, 0.8) !important; }
+  html.dark .bg-white\/90:not(.papier, .papier *) { background-color: rgba(17, 24, 39, 0.9) !important; }
 
-  /* Kolorowe tła akcentowe (delikatne w trybie ciemnym) */
-  html.dark .bg-blue-50 { background-color: rgba(30, 58, 138, 0.35) !important; }
-  html.dark .bg-indigo-50 { background-color: rgba(49, 46, 129, 0.35) !important; }
-  html.dark .bg-violet-50 { background-color: rgba(76, 29, 149, 0.35) !important; }
-  html.dark .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.35) !important; }
-  html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, 0.35) !important; }
-  html.dark .bg-red-50 { background-color: rgba(127, 29, 29, 0.35) !important; }
-  html.dark .bg-rose-50 { background-color: rgba(136, 19, 55, 0.35) !important; }
+  /* Kolorowe tła */
+  html.dark .bg-amber-100:not(.papier, .papier *) { background-color: rgba(146, 64, 14, 0.50) !important; }
+  html.dark .bg-amber-200:not(.papier, .papier *) { background-color: rgba(146, 64, 14, 0.65) !important; }
+  html.dark .bg-amber-200\/50:not(.papier, .papier *) { background-color: rgba(146, 64, 14, 0.33) !important; }
+  html.dark .bg-amber-50:not(.papier, .papier *) { background-color: rgba(120, 53, 15, 0.35) !important; }
+  html.dark .bg-amber-50\/20:not(.papier, .papier *),
+  html.dark .bg-amber-50\/40:not(.papier, .papier *) { background-color: rgba(120, 53, 15, 0.17) !important; }
+  html.dark .bg-amber-50\/60:not(.papier, .papier *) { background-color: rgba(120, 53, 15, 0.21) !important; }
+  html.dark .bg-amber-50\/90:not(.papier, .papier *) { background-color: rgba(120, 53, 15, 0.32) !important; }
+  html.dark .bg-blue-100:not(.papier, .papier *) { background-color: rgba(30, 64, 175, 0.50) !important; }
+  html.dark .bg-blue-100\/40:not(.papier, .papier *) { background-color: rgba(30, 64, 175, 0.25) !important; }
+  html.dark .bg-blue-50:not(.papier, .papier *) { background-color: rgba(30, 58, 138, 0.35) !important; }
+  html.dark .bg-blue-50\/80:not(.papier, .papier *) { background-color: rgba(30, 58, 138, 0.28) !important; }
+  html.dark .bg-cyan-100:not(.papier, .papier *) { background-color: rgba(21, 94, 117, 0.50) !important; }
+  html.dark .bg-emerald-100:not(.papier, .papier *) { background-color: rgba(6, 95, 70, 0.50) !important; }
+  html.dark .bg-emerald-50:not(.papier, .papier *) { background-color: rgba(6, 78, 59, 0.35) !important; }
+  html.dark .bg-emerald-50\/30:not(.papier, .papier *) { background-color: rgba(6, 78, 59, 0.17) !important; }
+  html.dark .bg-green-100:not(.papier, .papier *) { background-color: rgba(22, 101, 52, 0.50) !important; }
+  html.dark .bg-green-50:not(.papier, .papier *) { background-color: rgba(20, 83, 45, 0.35) !important; }
+  html.dark .bg-indigo-100:not(.papier, .papier *) { background-color: rgba(55, 48, 163, 0.50) !important; }
+  html.dark .bg-indigo-50:not(.papier, .papier *) { background-color: rgba(49, 46, 129, 0.35) !important; }
+  html.dark .bg-indigo-50\/50:not(.papier, .papier *) { background-color: rgba(49, 46, 129, 0.17) !important; }
+  html.dark .bg-orange-100:not(.papier, .papier *) { background-color: rgba(154, 52, 18, 0.50) !important; }
+  html.dark .bg-orange-50:not(.papier, .papier *) { background-color: rgba(124, 45, 18, 0.35) !important; }
+  html.dark .bg-pink-100:not(.papier, .papier *) { background-color: rgba(157, 23, 77, 0.50) !important; }
+  html.dark .bg-purple-100:not(.papier, .papier *) { background-color: rgba(107, 33, 168, 0.50) !important; }
+  html.dark .bg-purple-100\/40:not(.papier, .papier *) { background-color: rgba(107, 33, 168, 0.25) !important; }
+  html.dark .bg-purple-50:not(.papier, .papier *) { background-color: rgba(88, 28, 135, 0.35) !important; }
+  html.dark .bg-red-100:not(.papier, .papier *) { background-color: rgba(153, 27, 27, 0.50) !important; }
+  html.dark .bg-red-50:not(.papier, .papier *) { background-color: rgba(127, 29, 29, 0.35) !important; }
+  html.dark .bg-red-50\/50:not(.papier, .papier *) { background-color: rgba(127, 29, 29, 0.17) !important; }
+  html.dark .bg-rose-100:not(.papier, .papier *) { background-color: rgba(159, 18, 57, 0.50) !important; }
+  html.dark .bg-rose-200\/50:not(.papier, .papier *) { background-color: rgba(159, 18, 57, 0.33) !important; }
+  html.dark .bg-rose-50:not(.papier, .papier *) { background-color: rgba(136, 19, 55, 0.35) !important; }
+  html.dark .bg-rose-50\/90:not(.papier, .papier *) { background-color: rgba(136, 19, 55, 0.32) !important; }
+  html.dark .bg-sky-50:not(.papier, .papier *) { background-color: rgba(12, 74, 110, 0.35) !important; }
+  html.dark .bg-teal-100:not(.papier, .papier *) { background-color: rgba(17, 94, 89, 0.50) !important; }
+  html.dark .bg-teal-50:not(.papier, .papier *) { background-color: rgba(19, 78, 74, 0.35) !important; }
+  html.dark .bg-violet-100:not(.papier, .papier *) { background-color: rgba(91, 33, 182, 0.50) !important; }
+  html.dark .bg-violet-50:not(.papier, .papier *) { background-color: rgba(76, 29, 149, 0.35) !important; }
+  html.dark .bg-yellow-100:not(.papier, .papier *) { background-color: rgba(133, 77, 14, 0.50) !important; }
+  html.dark .bg-yellow-50:not(.papier, .papier *) { background-color: rgba(113, 63, 18, 0.35) !important; }
 
-  /* Hover na jasnych powierzchniach */
-  html.dark .hover\:bg-slate-50:hover { background-color: #1e293b !important; }
-  html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
-  html.dark .hover\:bg-slate-200:hover { background-color: #475569 !important; }
-  html.dark .hover\:bg-blue-100:hover { background-color: rgba(30, 64, 175, 0.45) !important; }
+  /* Hover */
+  html.dark .focus\:bg-white:not(.papier, .papier *):focus { background-color: #111827 !important; }
+  html.dark .hover\:bg-amber-100:not(.papier, .papier *):hover { background-color: rgba(146, 64, 14, 0.60) !important; }
+  html.dark .hover\:bg-amber-200:not(.papier, .papier *):hover { background-color: rgba(146, 64, 14, 0.75) !important; }
+  html.dark .hover\:bg-amber-50:not(.papier, .papier *):hover { background-color: rgba(120, 53, 15, 0.45) !important; }
+  html.dark .hover\:bg-amber-50\/30:not(.papier, .papier *):hover,
+  html.dark .hover\:bg-amber-50\/40:not(.papier, .papier *):hover,
+  html.dark .hover\:bg-amber-50\/50:not(.papier, .papier *):hover { background-color: rgba(120, 53, 15, 0.28) !important; }
+  html.dark .hover\:bg-blue-100:not(.papier, .papier *):hover { background-color: rgba(30, 64, 175, 0.60) !important; }
+  html.dark .hover\:bg-blue-50:not(.papier, .papier *):hover { background-color: rgba(30, 58, 138, 0.45) !important; }
+  html.dark .hover\:bg-blue-50\/50:not(.papier, .papier *):hover { background-color: rgba(30, 58, 138, 0.28) !important; }
+  html.dark .hover\:bg-emerald-100:not(.papier, .papier *):hover { background-color: rgba(6, 95, 70, 0.60) !important; }
+  html.dark .hover\:bg-indigo-100:not(.papier, .papier *):hover { background-color: rgba(55, 48, 163, 0.60) !important; }
+  html.dark .hover\:bg-indigo-50:not(.papier, .papier *):hover { background-color: rgba(49, 46, 129, 0.45) !important; }
+  html.dark .hover\:bg-orange-50:not(.papier, .papier *):hover { background-color: rgba(124, 45, 18, 0.45) !important; }
+  html.dark .hover\:bg-red-100:not(.papier, .papier *):hover { background-color: rgba(153, 27, 27, 0.60) !important; }
+  html.dark .hover\:bg-red-50:not(.papier, .papier *):hover { background-color: rgba(127, 29, 29, 0.45) !important; }
+  html.dark .hover\:bg-rose-100:not(.papier, .papier *):hover { background-color: rgba(159, 18, 57, 0.60) !important; }
+  html.dark .hover\:bg-rose-50:not(.papier, .papier *):hover { background-color: rgba(136, 19, 55, 0.45) !important; }
+  html.dark .hover\:bg-slate-100:not(.papier, .papier *):hover { background-color: #334155 !important; }
+  html.dark .hover\:bg-slate-100\/50:not(.papier, .papier *):hover { background-color: rgba(51, 65, 85, 0.5) !important; }
+  html.dark .hover\:bg-slate-100\/70:not(.papier, .papier *):hover { background-color: rgba(51, 65, 85, 0.7) !important; }
+  html.dark .hover\:bg-slate-200:not(.papier, .papier *):hover { background-color: #475569 !important; }
+  html.dark .hover\:bg-slate-50:not(.papier, .papier *):hover,
+  html.dark .hover\:bg-white:not(.papier, .papier *):hover { background-color: #1e293b !important; }
+  html.dark .hover\:bg-slate-50\/50:not(.papier, .papier *):hover { background-color: rgba(30, 41, 59, 0.5) !important; }
+  html.dark .hover\:bg-teal-100:not(.papier, .papier *):hover { background-color: rgba(17, 94, 89, 0.60) !important; }
+  html.dark .hover\:bg-teal-50\/30:not(.papier, .papier *):hover { background-color: rgba(19, 78, 74, 0.28) !important; }
+  html.dark .hover\:bg-violet-100:not(.papier, .papier *):hover { background-color: rgba(91, 33, 182, 0.60) !important; }
+  html.dark .hover\:bg-violet-50\/30:not(.papier, .papier *):hover { background-color: rgba(76, 29, 149, 0.28) !important; }
 
   /* Teksty */
-  html.dark .text-slate-900 { color: #f8fafc !important; }
-  html.dark .text-slate-800 { color: #f1f5f9 !important; }
-  html.dark .text-slate-700 { color: #e2e8f0 !important; }
-  html.dark .text-slate-600 { color: #cbd5e1 !important; }
-  html.dark .text-slate-500 { color: #94a3b8 !important; }
-  html.dark .text-gray-900 { color: #f8fafc !important; }
-  html.dark .text-gray-800 { color: #f1f5f9 !important; }
-  html.dark .text-gray-700 { color: #e2e8f0 !important; }
-  html.dark .text-gray-600 { color: #cbd5e1 !important; }
-  html.dark .text-amber-900 { color: #fde68a !important; }
-  html.dark .text-amber-800 { color: #fcd34d !important; }
-  html.dark .text-emerald-800 { color: #6ee7b7 !important; }
-  html.dark .text-emerald-700 { color: #6ee7b7 !important; }
-  html.dark .text-red-700 { color: #fca5a5 !important; }
-  html.dark .text-red-600 { color: #f87171 !important; }
+  html.dark .hover\:text-amber-800:not(.papier, .papier *):hover,
+  html.dark .hover\:text-amber-900:not(.papier, .papier *):hover,
+  html.dark .text-amber-700:not(.papier, .papier *),
+  html.dark .text-amber-800:not(.papier, .papier *),
+  html.dark .text-amber-900:not(.papier, .papier *) { color: #fcd34d !important; }
+  html.dark .hover\:text-blue-600:not(.papier, .papier *):hover,
+  html.dark .text-blue-600:not(.papier, .papier *) { color: #60a5fa !important; }
+  html.dark .hover\:text-blue-700:not(.papier, .papier *):hover,
+  html.dark .hover\:text-blue-800:not(.papier, .papier *):hover,
+  html.dark .text-blue-700:not(.papier, .papier *),
+  html.dark .text-blue-800:not(.papier, .papier *),
+  html.dark .text-blue-900:not(.papier, .papier *) { color: #93c5fd !important; }
+  html.dark .hover\:text-indigo-600:not(.papier, .papier *):hover,
+  html.dark .text-indigo-600:not(.papier, .papier *) { color: #818cf8 !important; }
+  html.dark .hover\:text-indigo-700:not(.papier, .papier *):hover,
+  html.dark .hover\:text-indigo-800:not(.papier, .papier *):hover,
+  html.dark .text-indigo-700:not(.papier, .papier *),
+  html.dark .text-indigo-800:not(.papier, .papier *),
+  html.dark .text-indigo-900:not(.papier, .papier *) { color: #a5b4fc !important; }
+  html.dark .hover\:text-red-700:not(.papier, .papier *):hover,
+  html.dark .text-red-700:not(.papier, .papier *),
+  html.dark .text-red-800:not(.papier, .papier *),
+  html.dark .text-red-900:not(.papier, .papier *) { color: #fca5a5 !important; }
+  html.dark .hover\:text-rose-600:not(.papier, .papier *):hover,
+  html.dark .text-rose-600:not(.papier, .papier *) { color: #fb7185 !important; }
+  html.dark .hover\:text-rose-800:not(.papier, .papier *):hover,
+  html.dark .text-rose-700:not(.papier, .papier *),
+  html.dark .text-rose-800:not(.papier, .papier *),
+  html.dark .text-rose-900:not(.papier, .papier *) { color: #fda4af !important; }
+  html.dark .hover\:text-slate-600:not(.papier, .papier *):hover,
+  html.dark .text-gray-600:not(.papier, .papier *),
+  html.dark .text-slate-600:not(.papier, .papier *) { color: #cbd5e1 !important; }
+  html.dark .hover\:text-slate-700:not(.papier, .papier *):hover,
+  html.dark .text-gray-700:not(.papier, .papier *),
+  html.dark .text-slate-700:not(.papier, .papier *) { color: #e2e8f0 !important; }
+  html.dark .hover\:text-slate-800:not(.papier, .papier *):hover,
+  html.dark .text-gray-800:not(.papier, .papier *),
+  html.dark .text-slate-800:not(.papier, .papier *) { color: #f1f5f9 !important; }
+  html.dark .hover\:text-slate-900:not(.papier, .papier *):hover,
+  html.dark .text-slate-900:not(.papier, .papier *) { color: #f8fafc !important; }
+  html.dark .hover\:text-teal-600:not(.papier, .papier *):hover,
+  html.dark .text-teal-600:not(.papier, .papier *) { color: #2dd4bf !important; }
+  html.dark .hover\:text-teal-900:not(.papier, .papier *):hover,
+  html.dark .text-teal-700:not(.papier, .papier *),
+  html.dark .text-teal-800:not(.papier, .papier *),
+  html.dark .text-teal-900:not(.papier, .papier *) { color: #5eead4 !important; }
+  html.dark .hover\:text-violet-700:not(.papier, .papier *):hover,
+  html.dark .text-violet-700:not(.papier, .papier *),
+  html.dark .text-violet-800:not(.papier, .papier *),
+  html.dark .text-violet-900:not(.papier, .papier *) { color: #c4b5fd !important; }
+  html.dark .text-amber-600:not(.papier, .papier *) { color: #fbbf24 !important; }
+  html.dark .text-amber-800\/80:not(.papier, .papier *) { color: rgba(252, 211, 77, 0.8) !important; }
+  html.dark .text-cyan-800:not(.papier, .papier *) { color: #67e8f9 !important; }
+  html.dark .text-emerald-600:not(.papier, .papier *) { color: #34d399 !important; }
+  html.dark .text-emerald-600\/70:not(.papier, .papier *) { color: rgba(52, 211, 153, 0.7) !important; }
+  html.dark .text-emerald-700:not(.papier, .papier *),
+  html.dark .text-emerald-800:not(.papier, .papier *),
+  html.dark .text-emerald-900:not(.papier, .papier *) { color: #6ee7b7 !important; }
+  html.dark .text-green-600:not(.papier, .papier *) { color: #4ade80 !important; }
+  html.dark .text-green-700:not(.papier, .papier *),
+  html.dark .text-green-800:not(.papier, .papier *),
+  html.dark .text-green-900:not(.papier, .papier *) { color: #86efac !important; }
+  html.dark .text-orange-600:not(.papier, .papier *) { color: #fb923c !important; }
+  html.dark .text-orange-700:not(.papier, .papier *),
+  html.dark .text-orange-800:not(.papier, .papier *),
+  html.dark .text-orange-900:not(.papier, .papier *) { color: #fdba74 !important; }
+  html.dark .text-pink-700:not(.papier, .papier *) { color: #f9a8d4 !important; }
+  html.dark .text-purple-600:not(.papier, .papier *) { color: #c084fc !important; }
+  html.dark .text-purple-700:not(.papier, .papier *) { color: #d8b4fe !important; }
+  html.dark .text-red-600:not(.papier, .papier *) { color: #f87171 !important; }
+  html.dark .text-sky-700:not(.papier, .papier *) { color: #7dd3fc !important; }
+  html.dark .text-slate-500:not(.papier, .papier *) { color: #94a3b8 !important; }
+  html.dark .text-violet-600:not(.papier, .papier *) { color: #a78bfa !important; }
+  html.dark .text-yellow-700:not(.papier, .papier *) { color: #fde047 !important; }
 
   /* Obramowania */
-  html.dark .border-white,
-  html.dark .border-white\/60,
-  html.dark .border-slate-50,
-  html.dark .border-slate-100 { border-color: #1e293b !important; }
-  html.dark .border-slate-200 { border-color: #334155 !important; }
-  html.dark .border-slate-300 { border-color: #475569 !important; }
-  html.dark .border-amber-200,
-  html.dark .border-amber-300 { border-color: rgba(217, 119, 6, 0.45) !important; }
-  html.dark .border-red-100,
-  html.dark .border-red-200 { border-color: rgba(220, 38, 38, 0.45) !important; }
-  html.dark .border-blue-100 { border-color: rgba(37, 99, 235, 0.45) !important; }
-  html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
-  html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+  html.dark .border-amber-100:not(.papier, .papier *),
+  html.dark .border-amber-200:not(.papier, .papier *),
+  html.dark .border-amber-300:not(.papier, .papier *),
+  html.dark .hover\:border-amber-200:not(.papier, .papier *):hover,
+  html.dark .hover\:border-amber-300:not(.papier, .papier *):hover { border-color: rgba(217, 119, 6, 0.45) !important; }
+  html.dark .border-blue-100:not(.papier, .papier *),
+  html.dark .border-blue-200:not(.papier, .papier *),
+  html.dark .border-blue-300:not(.papier, .papier *),
+  html.dark .hover\:border-blue-200:not(.papier, .papier *):hover,
+  html.dark .hover\:border-blue-300:not(.papier, .papier *):hover { border-color: rgba(37, 99, 235, 0.45) !important; }
+  html.dark .border-emerald-100:not(.papier, .papier *),
+  html.dark .border-emerald-100\/50:not(.papier, .papier *),
+  html.dark .border-emerald-200:not(.papier, .papier *),
+  html.dark .border-emerald-300:not(.papier, .papier *) { border-color: rgba(5, 150, 105, 0.45) !important; }
+  html.dark .border-gray-100:not(.papier, .papier *),
+  html.dark .border-slate-100:not(.papier, .papier *),
+  html.dark .border-slate-50:not(.papier, .papier *),
+  html.dark .border-white:not(.papier, .papier *),
+  html.dark .border-white\/60:not(.papier, .papier *) { border-color: #1e293b !important; }
+  html.dark .border-green-100:not(.papier, .papier *),
+  html.dark .border-green-200:not(.papier, .papier *) { border-color: rgba(22, 163, 74, 0.45) !important; }
+  html.dark .border-indigo-100:not(.papier, .papier *),
+  html.dark .border-indigo-100\/50:not(.papier, .papier *),
+  html.dark .border-indigo-200:not(.papier, .papier *),
+  html.dark .border-indigo-300:not(.papier, .papier *),
+  html.dark .hover\:border-indigo-100:not(.papier, .papier *):hover,
+  html.dark .hover\:border-indigo-200:not(.papier, .papier *):hover,
+  html.dark .hover\:border-indigo-300:not(.papier, .papier *):hover { border-color: rgba(79, 70, 229, 0.45) !important; }
+  html.dark .border-orange-100:not(.papier, .papier *),
+  html.dark .border-orange-200:not(.papier, .papier *) { border-color: rgba(234, 88, 12, 0.45) !important; }
+  html.dark .border-purple-100:not(.papier, .papier *),
+  html.dark .border-purple-200:not(.papier, .papier *) { border-color: rgba(147, 51, 234, 0.45) !important; }
+  html.dark .border-red-100:not(.papier, .papier *),
+  html.dark .border-red-200:not(.papier, .papier *),
+  html.dark .border-red-300:not(.papier, .papier *) { border-color: rgba(220, 38, 38, 0.45) !important; }
+  html.dark .border-rose-100:not(.papier, .papier *),
+  html.dark .border-rose-200:not(.papier, .papier *),
+  html.dark .border-rose-300:not(.papier, .papier *) { border-color: rgba(225, 29, 72, 0.45) !important; }
+  html.dark .border-sky-100:not(.papier, .papier *) { border-color: rgba(2, 132, 199, 0.45) !important; }
+  html.dark .border-slate-200:not(.papier, .papier *),
+  html.dark .border-slate-200\/50:not(.papier, .papier *),
+  html.dark .border-slate-200\/60:not(.papier, .papier *),
+  html.dark .border-slate-200\/80:not(.papier, .papier *) { border-color: #334155 !important; }
+  html.dark .border-slate-300:not(.papier, .papier *),
+  html.dark .hover\:border-slate-300:not(.papier, .papier *):hover { border-color: #475569 !important; }
+  html.dark .border-teal-100:not(.papier, .papier *),
+  html.dark .border-teal-200:not(.papier, .papier *),
+  html.dark .border-teal-300:not(.papier, .papier *) { border-color: rgba(13, 148, 136, 0.45) !important; }
+  html.dark .border-violet-100:not(.papier, .papier *),
+  html.dark .border-violet-200:not(.papier, .papier *),
+  html.dark .hover\:border-violet-300:not(.papier, .papier *):hover { border-color: rgba(124, 58, 237, 0.45) !important; }
+  html.dark .border-yellow-200:not(.papier, .papier *) { border-color: rgba(202, 138, 4, 0.45) !important; }
+  html.dark .divide-slate-100:not(.papier, .papier *) > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
+  html.dark .divide-slate-200:not(.papier, .papier *) > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+
+  /* Paski w tabelach (even:) */
+  html.dark .even\:bg-slate-50:nth-child(even):not(.papier *, :hover),
+  html.dark .even\:bg-slate-50\/50:nth-child(even):not(.papier *, :hover) { background-color: #0f172a !important; }
 
   /* Pola formularzy */
-  html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  html.dark select,
-  html.dark textarea {
+  html.dark input:not([type="checkbox"], [type="radio"], [type="range"], .papier *),
+  html.dark select:not(.papier *),
+  html.dark textarea:not(.papier *) {
     background-color: #0f172a;
     color: #f1f5f9;
     border-color: #334155;
   }
-  html.dark input::placeholder,
-  html.dark textarea::placeholder {
+  html.dark input:not(.papier *)::placeholder,
+  html.dark textarea:not(.papier *)::placeholder {
     color: #64748b;
   }
 }

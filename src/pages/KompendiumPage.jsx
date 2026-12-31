@@ -799,8 +799,8 @@ export default function KompendiumPage() {
                     ].map(([sytuacja, zle, dobrze], i) => (
                       <tr key={i} className="border-b border-slate-100">
                         <td className="px-4 py-3 font-medium text-slate-700 bg-slate-50 align-top">{sytuacja}</td>
-                        <td className="px-4 py-3 text-red-700 align-top italic" style={{ backgroundColor: '#fef2f2' }}>{zle}</td>
-                        <td className="px-4 py-3 text-green-800 align-top" style={{ backgroundColor: '#f0fdf4' }}>{dobrze}</td>
+                        <td className="px-4 py-3 bg-red-50 text-red-700 align-top italic">{zle}</td>
+                        <td className="px-4 py-3 bg-green-50 text-green-800 align-top">{dobrze}</td>
                       </tr>
                     ))}
                   </tbody>

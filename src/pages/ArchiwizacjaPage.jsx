@@ -740,7 +740,7 @@ function PlanArchiwizacji({ isAdmin }) {
     .slice().sort((a, b) => (STATUS[a.status]?.order ?? 9) - (STATUS[b.status]?.order ?? 9));
 
   return (
-    <div className="min-h-screen" style={{ background: '#f8fafc' }}>
+    <div className="min-h-screen bg-slate-50">
       {/* ── HERO ── */}
       <div className="relative overflow-hidden" style={{ background: '#1a1a2e' }}>
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">

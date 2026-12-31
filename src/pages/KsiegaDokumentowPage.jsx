@@ -611,7 +611,7 @@ export default function KsiegaDokumentowPage() {
   }, []);
 
   return (
-    <div className="min-h-screen pt-16 pb-20 print:pt-4 print:pb-0" style={{ background: BG_LIGHT, color: TEXT_DARK }}>
+    <div className="papier min-h-screen pt-16 pb-20 print:pt-4 print:pb-0" style={{ background: BG_LIGHT, color: TEXT_DARK }}>
       <ScrollProgress />
       <BackToTop />
 
